@@ -6,13 +6,11 @@ Le projet suit la démarche d'un data engineer : téléchargement automatisé de
 
 ## Résultats clés
 
-> ⟨À compléter avec TES résultats : 4 à 6 phrases courtes, chacune avec un chiffre.⟩
 
-- **Avantage du terrain :** ⟨XX⟩ % des matchs sont gagnés par l'équipe qui reçoit, contre ⟨XX⟩ % par l'équipe qui se déplace (analyse 3).
-- **Domination parisienne :** ⟨équipe⟩ termine champion des trois saisons, avec ⟨XX⟩, ⟨XX⟩ et ⟨XX⟩ points (analyse 2).
-- **Les bookmakers :** le favori l'emporte dans ⟨XX⟩ % des matchs ; la plus grosse surprise est la victoire de ⟨équipe⟩ à une cote de ⟨X.XX⟩ (analyse 14).
-- **Efficacité :** en 2024-2025, ⟨équipe⟩ est l'équipe la plus efficace, avec ⟨XX⟩ buts pour 100 tirs cadrés (analyse 10).
-- ⟨Ton constat le plus surprenant.⟩
+- **Avantage du terrain :**  46.7 % des matchs sont gagnés par l'équipe qui reçoit, contre 33.0 % par l'équipe qui se déplace pour la saison 2024-2025 par exemple (analyse 3).
+- **Domination parisienne :** Paris SG termine champion des trois saisons, avec 85, 76 et 84 points (analyse 2).
+- **Les bookmakers :** le favori l'emporte dans 54.7, 51.0 et 53.9 % des matchs pour chaque saison respective; la plus grosse surprise est la victoire de Lorient face au PSG à une cote de 12 (analyse 14).
+- **Les plus beaux spectacles :** Le match le plus mouvementé fut celui de Lyon contre Montpellier dans la saison de 2022-2023, avec un score de 5-4 pour un total de 9 buts (analyse 11).
 
 ## Questions étudiées
 
@@ -34,39 +32,6 @@ Le projet suit la démarche d'un data engineer : téléchargement automatisé de
 | 14 | Le favori des bookmakers gagne-t-il vraiment ? | `CASE WHEN`, agrégats conditionnels |
 | 15 | Les cotes sont-elles bien calibrées ? | probabilités implicites par tranche |
 
-## Architecture
-
-```
-football-data.co.uk
-        │  scripts/telecharger_donnees.sh   (curl, contrôle des fichiers vides)
-        ▼
-data/raw/F1_2223.csv, F1_2324.csv, F1_2425.csv      ← données brutes
-        │  sql/01_import.sql                 (read_csv, nettoyage, typage)
-        ▼
-table matchs              ← un match par ligne, colonnes renommées et typées
-        │  UNION ALL
-        ▼
-table resultats_equipes   ← une ligne par équipe et par match
-        │  sql/02_controles.sql   →   contrôles qualité
-        ▼
-sql/03_analyses.sql       ← 15 analyses
-```
-
-La table `resultats_equipes` présente chaque match deux fois, du point de vue de chaque équipe. Ce format « long » simplifie toutes les analyses par équipe (classements, séries, forme).
-
-## Contrôles qualité
-
-Avant toute analyse, `sql/02_controles.sql` vérifie :
-
-| Contrôle | Attendu | Obtenu |
-| --- | --- | --- |
-| Matchs par saison | 380 / 306 / 306 | ⟨à compléter⟩ |
-| Équipes par saison | 20 / 18 / 18 | ⟨à compléter⟩ |
-| Dates non converties | 0 | ⟨à compléter⟩ |
-| Matchs en double | 0 | ⟨à compléter⟩ |
-| Résultat incohérent avec le score | 0 | ⟨à compléter⟩ |
-| Cotes ou statistiques manquantes | à documenter | ⟨à compléter⟩ |
-| `resultats_equipes` = 2 × `matchs` | vrai | ⟨à compléter⟩ |
 
 ## Lancer le projet
 

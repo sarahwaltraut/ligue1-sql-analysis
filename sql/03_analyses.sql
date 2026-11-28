@@ -34,7 +34,6 @@ SELECT
     points
 FROM stats
 ORDER BY saison, rang;
--- Conclusion : ...
 
 
 -- ---------------------------------------------------------------------
@@ -66,6 +65,7 @@ FROM classement
 WHERE rang = 1
 ORDER BY saison;
 -- Conclusion : ...
+-- Paris ressort gagnant à la saison 2022-2023 avec 85 points, 76 points en 2023-2024 et 84 points en 2024-2025 
 
 
 -- ---------------------------------------------------------------------
@@ -81,7 +81,8 @@ FROM matchs
 GROUP BY saison
 ORDER BY saison;
 -- Conclusion : ...
-
+-- Le pourcentage de victoires à domicile est toujours plus élevés que ceux des matchs nuls et de victoires
+-- à l'extérieur donc on pourrait effectivement penser que l'avantage du terrain existe. ---
 
 -- ---------------------------------------------------------------------
 -- Analyse 4 : la meilleure attaque et la meilleure défense de chaque saison
@@ -119,7 +120,9 @@ FROM rangs
 WHERE rang_attaque = 1 OR rang_defense = 1
 ORDER BY saison, titre;
 -- Conclusion : ...
-
+-- Les champions ( Paris SG ) ont la meilleure attaque pour les deux premières saisons mais
+-- pas la meilleure défense. Par contre pour la saison 2024-2025, ils ont la meilleure attaque
+-- et la meilleure défense.
 
 -- ---------------------------------------------------------------------
 -- Analyse 5 : qui dépend le plus de son stade ? (saison 2024-2025)
@@ -135,12 +138,13 @@ WHERE saison = '2024-2025'
 GROUP BY equipe
 ORDER BY ecart DESC;
 -- Conclusion : ...
+-- Monaco est l'équipe qui dépend le plus de son stade avec une difference de 17 points entre ses
+-- matchs à domicile et ses matchs extérieurs, tant dis que Le Havre fait 12 points de plus à l'extérieur
 
 
 -- ---------------------------------------------------------------------
 -- Analyse 6 : la course au titre, journée après journée (2024-2025)
--- Points cumulés du Paris SG. Vérifier le nom exact avec :
---   SELECT DISTINCT equipe FROM resultats_equipes ORDER BY equipe;
+-- Points cumulés du Paris SG.
 -- ---------------------------------------------------------------------
 SELECT
     ROW_NUMBER() OVER (ORDER BY date_match) AS journee,
@@ -155,9 +159,6 @@ FROM resultats_equipes
 WHERE saison = '2024-2025'
   AND equipe = 'Paris SG'
 ORDER BY date_match;
--- Remarque : ROW_NUMBER donne l'ordre des matchs de l'équipe, qui peut
--- différer de la journée officielle en cas de match reporté.
--- Conclusion : ...
 
 
 -- ---------------------------------------------------------------------
@@ -199,7 +200,8 @@ FROM classees
 WHERE rang = 1
 ORDER BY saison, equipe;
 -- Conclusion : ...
-
+-- La plus longue série de victoires a été réalisée en 2022-2023 par Lens ( 7 victoires)
+-- puis les deux autres saisons par le PSG ( 8 et 10 victoires)
 
 -- ---------------------------------------------------------------------
 -- Analyse 8 : la forme offensive d'une équipe (moyenne mobile sur 5 matchs)
@@ -216,7 +218,7 @@ FROM resultats_equipes
 WHERE saison = '2024-2025'
   AND equipe = 'Paris SG'
 ORDER BY date_match;
--- Conclusion : ...
+
 
 
 -- ---------------------------------------------------------------------
@@ -230,9 +232,6 @@ SELECT
 FROM matchs
 GROUP BY DATE_TRUNC('month', date_match)::DATE
 ORDER BY mois;
--- Attention : certains mois (trêve hivernale, fin de saison) comptent
--- peu de matchs. Comparer la moyenne par match, pas le total.
--- Conclusion : ...
 
 
 -- ---------------------------------------------------------------------
@@ -248,7 +247,6 @@ FROM resultats_equipes
 WHERE saison = '2024-2025'
 GROUP BY equipe
 ORDER BY buts_pour_100_tirs_cadres DESC;
--- Conclusion : ...
 
 
 -- ---------------------------------------------------------------------
@@ -264,7 +262,6 @@ SELECT
 FROM matchs
 ORDER BY total_buts DESC, date_match
 LIMIT 10;
--- Conclusion : ...
 
 
 -- ---------------------------------------------------------------------
@@ -286,7 +283,6 @@ FROM remontadas
 GROUP BY equipe
 ORDER BY nb_remontadas DESC, equipe
 LIMIT 10;
--- Conclusion : ...
 
 
 -- ---------------------------------------------------------------------
@@ -313,7 +309,6 @@ SELECT saison, rang, equipe, jaunes, rouges, points_discipline
 FROM classees
 WHERE rang <= 3
 ORDER BY saison, rang;
--- Conclusion : ...
 
 
 -- ---------------------------------------------------------------------
@@ -356,7 +351,6 @@ FROM victoires
 WHERE cote_vainqueur IS NOT NULL
 ORDER BY cote_vainqueur DESC
 LIMIT 10;
--- Conclusion : ...
 
 
 -- ---------------------------------------------------------------------
@@ -395,4 +389,3 @@ ORDER BY tranche;
 -- La somme des probabilités implicites d'un match (1/cote_dom + 1/cote_nul
 -- + 1/cote_ext) dépasse 100 % : l'excédent est la marge du bookmaker.
 -- Les probabilités implicites sont donc légèrement surestimées.
--- Conclusion : ...
