@@ -1,34 +1,34 @@
 ------------ Contrôle qualité ----------------
 
 -- Contrôle 1 : nombre de matchs par saison
--- Attendu : 380 en 2022-2023 (20 clubs), puis 306 (18 clubs)
+-- Résultat : 380 en 2022-2023 puis 306 en 2023-2024 puis en 2024-2025
 SELECT saison, COUNT(*) AS nb_matchs
 FROM matchs
 GROUP BY saison
 ORDER BY saison;
 
 -- Contrôle 2 : nombre d'équipes par saison
--- Attendu : 20, 18, 18
+-- Résultat : 20, 18, 18
 SELECT saison, COUNT(DISTINCT equipe_dom) AS nb_equipes
 FROM matchs
 GROUP BY saison
 ORDER BY saison;
 
 -- Contrôle 3 : dates non converties
--- Attendu : 0
+-- Résultat : 0
 SELECT COUNT(*) AS dates_manquantes
 FROM matchs
 WHERE date_match IS NULL;
 
 -- Contrôle 4 : doublons (même saison, même affiche)
--- Attendu : aucune ligne
+-- Résultat : aucune ligne
 SELECT saison, equipe_dom, equipe_ext, COUNT(*) AS nb
 FROM matchs
 GROUP BY saison, equipe_dom, equipe_ext
 HAVING COUNT(*) > 1;
 
 -- Contrôle 5 : cohérence entre le score et le résultat
--- Attendu : 0
+-- Résultat : 0
 WITH verification AS (
     SELECT
         resultat,
@@ -36,14 +36,14 @@ WITH verification AS (
             WHEN buts_dom > buts_ext THEN 'H'
             WHEN buts_dom < buts_ext THEN 'A'
             ELSE 'D'
-        END AS resultat_attendu
+        END AS resultat_Résultat
     FROM matchs
 )
 SELECT COUNT(*) AS resultats_incoherents
 FROM verification
-WHERE resultat <> resultat_attendu;
+WHERE resultat <> resultat_Résultat;
 
--- Contrôle 6 : valeurs manquantes (quelques-unes peuvent être normales)
+-- Contrôle 6 : valeurs manquantes
 SELECT
     COUNT(*) FILTER (WHERE cote_dom IS NULL) AS cotes_manquantes,
     COUNT(*) FILTER (WHERE tirs_dom IS NULL) AS tirs_manquants,
@@ -51,7 +51,7 @@ SELECT
 FROM matchs;
 
 -- Contrôle 7 : resultats_equipes doit avoir exactement 2 fois plus de lignes que matchs
--- Attendu : true
+-- Résultat : true
 SELECT
     (SELECT COUNT(*) FROM resultats_equipes) AS lignes_resultats,
     (SELECT COUNT(*) FROM matchs) AS lignes_matchs,
