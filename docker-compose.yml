@@ -1,0 +1,60 @@
+name: ligue1-pg
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "${POSTGRES_PORT}:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  chargeur:
+    build: ./chargeur
+    environment:
+      PGHOST: db
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB}
+    volumes:
+      - ./data/raw:/donnees:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
+  analyses:
+    image: postgres:16
+    user: "1000:1000"
+    environment:
+      PGHOST: db
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB}
+    volumes:
+      - ./sql:/sql:ro
+      - ./resultats:/resultats
+    command:
+      - psql
+      - -v
+      - ON_ERROR_STOP=1
+      - -f
+      - /sql/02_controles.sql
+      - -f
+      - /sql/03_analyses.sql
+      - -o
+      - /resultats/rapport_postgres.txt
+    depends_on:
+      chargeur:
+        condition: service_completed_successfully
+        
+volumes:
+  pg_data:
