@@ -31,5 +31,30 @@ services:
       db:
         condition: service_healthy
 
+  analyses:
+    image: postgres:16
+    user: "1000:1000"
+    environment:
+      PGHOST: db
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB}
+    volumes:
+      - ./sql:/sql:ro
+      - ./resultats:/resultats
+    command:
+      - psql
+      - -v
+      - ON_ERROR_STOP=1
+      - -f
+      - /sql/02_controles.sql
+      - -f
+      - /sql/03_analyses.sql
+      - -o
+      - /resultats/rapport_postgres.txt
+    depends_on:
+      chargeur:
+        condition: service_completed_successfully
+        
 volumes:
   pg_data:
